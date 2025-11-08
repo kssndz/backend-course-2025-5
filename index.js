@@ -1,6 +1,9 @@
 const { program } = require('commander');
 const http = require('http');
 const fs = require('fs');
+const fsPromises = require('fs').promises;
+const path = require('path');
+const superagent = require('superagent');
 
 program
     .requiredOption('-h, --host <address>', 'host address')
@@ -16,7 +19,47 @@ if (!fs.existsSync(dir))
 
 const origin = `http://${options.host}:${options.port}`;
 
-const server = http.createServer();
+const getCodeFromUrl = url => url.replace('/', '');
+
+const server = http.createServer(async (req, res) => {
+    const code = getCodeFromUrl(req.url);
+    const filePath = path.join(dir, `${code}.jpg`);
+
+    if (req.method === 'GET') {
+        try {
+            const img = await fsPromises.readFile(filePath);
+            res.writeHead(200, { 'Content-Type': 'image/jpeg' });
+            res.end(img);
+        } catch {
+            res.writeHead(404);
+            res.end();    
+        };
+        return;
+    };
+
+    if (req.method === 'PUT') {
+        const buffers = [];
+        req.on('data', chunk => buffers.push(chunk));
+        req.on('end', async () => {
+            await fsPromises.writeFile(filePath, Buffer.concat(buffers));
+            res.writeHead(201);
+            res.end();
+        });
+        return;
+    };
+
+    if (req.method === 'DELETE') {
+        try {
+            await fsPromises.unlink(filePath);
+            res.writeHead(200);
+        } catch {
+            res.writeHead(404);
+        };
+    };
+
+    res.writeHead(405);
+    res.end();
+});
 
 server.listen(options.port, options.host, () => {
     console.log(`Server running at ${origin}/`);
