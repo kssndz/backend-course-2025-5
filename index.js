@@ -31,8 +31,17 @@ const server = http.createServer(async (req, res) => {
             res.writeHead(200, { 'Content-Type': 'image/jpeg' });
             res.end(img);
         } catch {
-            res.writeHead(404);
-            res.end();    
+            try {
+                const catRes = await superagent.get(`https://http.cat/${code}`);
+                const imgBuffer = catRes.body;
+
+                await fsPromises.writeFile(filePath, imgBuffer);
+                res.writeHead(200, { 'Content-Type': 'image/jpeg' });
+                res.end(imgBuffer);
+            } catch {
+                res.writeHead(404);
+                res.end();
+            };
         };
         return;
     };
