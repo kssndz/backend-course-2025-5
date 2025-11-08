@@ -52,9 +52,12 @@ const server = http.createServer(async (req, res) => {
         try {
             await fsPromises.unlink(filePath);
             res.writeHead(200);
+            res.end();
         } catch {
             res.writeHead(404);
+            res.end();
         };
+        return;
     };
 
     res.writeHead(405);

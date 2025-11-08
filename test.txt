@@ -1,0 +1,15 @@
+# 405
+curl -X POST -I http://localhost:3001/200
+
+# 404
+curl -X GET -I http://localhost:3001/200
+curl -X DELETE -I http://localhost:3001/200
+
+# 201
+echo test > dummy.jpg
+curl -X PUT -v --data-binary @dummy.jpg http://localhost:3001/100
+ls cache/
+
+# 200
+curl -X GET -v http://localhost:3001/100
+curl -X DELETE -v http://localhost:3001/100
